@@ -17,3 +17,5 @@ work/
 !data/raw/.gitkeep
 !data/reference/.gitkeep
 !results/.gitkeep
+data/truth/*
+!data/truth/.gitkeep
