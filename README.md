@@ -40,3 +40,9 @@ larger sample of errors would be needed to confirm it.
 
 ### Limitations
 Single 5 Mb slice of one well-studied sample; no BQSR; no variant filtering.
+
+### Experiment: PCR-free indel model
+The library is PCR-free, so GATK's `--pcr-indel-model NONE` was tested. SNP results
+were identical; indels changed by about 2 calls (TP 997 -> 995, FP 20 -> 22,
+FN 21 -> 23), which is within noise for this region. The default setting is kept
+as the main result. Summary: `docs/benchmark_pcrfree_summary.txt`.
