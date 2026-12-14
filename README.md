@@ -18,3 +18,25 @@ BWA, samtools, bcftools, GATK4 (VEP and Nextflow to be added).
 - FastQC (v0.13.0): no adapter contamination, low duplication.
   Read 2 tail quality is lower, as expected; no trimming applied.
   Reports are in `docs/qc/`.
+
+## Results (GIAB HG002 v4.2.1, chr20:10,000,000-15,000,000, confident regions)
+Unfiltered GATK 4.6.2.0 HaplotypeCaller calls, scored with RTG vcfeval.
+
+| Type | TP | FP | FN | Precision | Recall |
+|---|---|---|---|---|---|
+| SNP | 6005 | 16 | 32 | 0.9973 | 0.9947 |
+| Indel | 997 | 20 | 21 | 0.9803 | 0.9794 |
+| Overall | 7002 | 36 | 53 | 0.9949 | 0.9925 |
+
+Other checks: Ts/Tv = 2.10 (7,675 raw calls), 99.94% reads mapped, 69.5x mean depth, 2.8% duplicates.
+
+### Error analysis
+Indels were the weaker class. Of the 21 missed indels, 12 are sites where the
+truth set has two different alternate alleles. In five spot-checked sites (all
+inside runs of repeated A or T) the pipeline found the right site but
+misjudged one of the two copies, which RTG counts as both a false positive and a
+false negative. This is consistent with homopolymer-length uncertainty; a
+larger sample of errors would be needed to confirm it.
+
+### Limitations
+Single 5 Mb slice of one well-studied sample; no BQSR; no variant filtering.
