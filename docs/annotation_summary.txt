@@ -1,0 +1,22 @@
+bcftools csq 1.25 + Ensembl release 116 GFF3 (chr20), HG002 raw GATK calls
+Total variants: 7675
+
+--- Most severe consequence per variant (NMD-flagged transcripts counted too) ---
+   2955 non_coding
+   2638 intron
+   1998 no_label_or_other
+     52 3_prime_utr
+     12 5_prime_utr
+      9 synonymous
+      9 missense
+      2 splice_region
+
+--- Distinct variants per gene (top 8) ---
+   1331 MACROD2
+    641 SNAP25-AS1
+    451 SLX4IP
+    317 SPTLC3
+    296 LINC01752
+    251 ENSG00000295485
+    240 TASP1
+    194 ENSG00000302131

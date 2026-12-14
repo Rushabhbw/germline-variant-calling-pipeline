@@ -46,3 +46,18 @@ The library is PCR-free, so GATK's `--pcr-indel-model NONE` was tested. SNP resu
 were identical; indels changed by about 2 calls (TP 997 -> 995, FP 20 -> 22,
 FN 21 -> 23), which is within noise for this region. The default setting is kept
 as the main result. Summary: `docs/benchmark_pcrfree_summary.txt`.
+
+## Annotation
+Raw calls were annotated with `bcftools csq` 1.25 (`-p a --ncsq 64`) using the Ensembl
+release 116 GFF3 for chr20 (chromosome name changed from 20 to chr20 to match the
+reference). 5,677 of 7,675 calls (74%) received a gene label; 1,998 had none.
+
+Most severe consequence per variant (using a simplified ranking written for this
+project, not Ensembl's official ordering): non_coding 2955, intron 2638, no label 1998,
+3-prime UTR 52, 5-prime UTR 12, synonymous 9, missense 9, splice_region 2.
+Full tables: `docs/annotation_summary.txt`.
+
+Limitations: these are predicted consequences only. HG002 is a healthy reference
+sample, so missense calls here say nothing about disease. No clinical or population
+databases (ClinVar, gnomAD) and no SIFT/PolyPhen scores were used. Ensembl VEP would
+add those and is the natural next step.
