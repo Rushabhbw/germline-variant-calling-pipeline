@@ -10,3 +10,4 @@ dependencies:
   - gatk4
   - pip
   - fastqc
+  - rtg-tools
