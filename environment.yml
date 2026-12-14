@@ -11,3 +11,4 @@ dependencies:
   - pip
   - fastqc
   - rtg-tools
+  - nextflow
