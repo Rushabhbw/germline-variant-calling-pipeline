@@ -33,7 +33,7 @@ Other checks: Ts/Tv = 2.10 (7,675 raw calls), 99.94% reads mapped, 69.5x mean de
 ### Error analysis
 Indels were the weaker class. Of the 21 missed indels, 12 are sites where the
 truth set has two different alternate alleles. In five spot-checked sites (all
-inside runs of repeated A or T) the pipeline found the right site but
+each directly followed by a run of at least 15 identical A or T bases in the reference) the pipeline found the right site but
 misjudged one of the two copies, which RTG counts as both a false positive and a
 false negative. This is consistent with homopolymer-length uncertainty; a
 larger sample of errors would be needed to confirm it.
