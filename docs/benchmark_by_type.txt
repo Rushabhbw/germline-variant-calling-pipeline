@@ -1,0 +1,7 @@
+GIAB HG002 v4.2.1, chr20:10,000,000-15,000,000, confident regions only, RTG vcfeval
+Unfiltered GATK 4.6.2.0 HaplotypeCaller calls (no BQSR)
+
+Type     TP     FP   FN   Precision  Recall
+SNP      6005   16   32   0.9973     0.9947
+Indel    997    20   21   0.9803     0.9794
+Overall  7002   36   53   0.9949     0.9925   (F-measure 0.9937)
