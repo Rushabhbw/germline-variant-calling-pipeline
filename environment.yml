@@ -9,3 +9,4 @@ dependencies:
   - bcftools
   - gatk4
   - pip
+  - fastqc
