@@ -61,3 +61,7 @@ Limitations: these are predicted consequences only. HG002 is a healthy reference
 sample, so missense calls here say nothing about disease. No clinical or population
 databases (ClinVar, gnomAD) and no SIFT/PolyPhen scores were used. Ensembl VEP would
 add those and is the natural next step.
+
+Note on the 9 missense variants: 7 are missense on protein-coding transcripts
+(genes MKKS, SLX4IP, SPTLC3 x2, ESF1, SEL1L2, FLRT3); 2 are missense only on
+NMD-flagged transcripts, and the ranking above counted those too.
