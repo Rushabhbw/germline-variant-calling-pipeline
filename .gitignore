@@ -1,0 +1,19 @@
+# Large data files: never upload
+data/raw/*
+data/reference/*
+results/*
+work/
+.nextflow*
+*.bam
+*.bai
+*.fastq
+*.fastq.gz
+*.fa
+*.fa.gz
+*.fai
+*.vcf.gz
+*.vcf.gz.tbi
+# Keep the empty folders
+!data/raw/.gitkeep
+!data/reference/.gitkeep
+!results/.gitkeep
