@@ -34,10 +34,9 @@ else
 fi
 
 # 3. Gene annotation (Ensembl GFF3, chr20); chromosome renamed 20 -> chr20
-# Note: Ensembl's "current" folder moves to newer releases over time; the file name shows the release.
 if [ ! -s "$REF/chr20.ensembl116.gff3.gz" ]; then
   echo "[3/5] Downloading gene annotation"
-  wget -c -O "$REF/chr20.raw.gff3.gz" "https://ftp.ensembl.org/pub/current_gff3/homo_sapiens/Homo_sapiens.GRCh38.116.chromosome.20.gff3.gz"
+  wget -c -O "$REF/chr20.raw.gff3.gz" "https://ftp.ensembl.org/pub/release-116/gff3/homo_sapiens/Homo_sapiens.GRCh38.116.chromosome.20.gff3.gz"
   zcat "$REF/chr20.raw.gff3.gz" | awk 'BEGIN{FS=OFS="\t"} /^#/ {print; next} {$1="chr"$1; print}' | bgzip > "$REF/chr20.ensembl116.gff3.gz"
   rm -f "$REF/chr20.raw.gff3.gz"
 else
