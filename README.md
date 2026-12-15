@@ -1,67 +1,120 @@
-# Germline Variant Calling Pipeline
+# Germline Variant Calling Pipeline (GIAB HG002, chr20)
 
-A small, reproducible pipeline that finds and annotates germline DNA variants
-from sequencing data, benchmarked against the GIAB HG002 truth set.
+A small, reproducible Nextflow pipeline that calls germline variants from Illumina reads, scores them against the GIAB truth set, and annotates them with genes.
 
-**Status:** work in progress.
+Built as a learning and portfolio project on a 5 Mb slice (chr20:10,000,000-15,000,000) of the well-characterised sample HG002 (NA24385), GRCh38.
 
-## Tools
-BWA, samtools, bcftools, GATK4 (VEP and Nextflow to be added).
+## Workflow
 
-## Setup
-    conda env create -f environment.yml
-    conda activate germline
+```mermaid
+flowchart LR
+    A[FASTQ reads] --> B[ALIGN: BWA-MEM + sort]
+    B --> C[MARKDUP: GATK MarkDuplicates]
+    C --> D[CALL: GATK HaplotypeCaller]
+    D --> E[BENCH: RTG vcfeval vs GIAB v4.2.1]
+    D --> F[ANNOTATE: bcftools csq, Ensembl 116]
+```
 
-## Data and QC
-- Sample: GIAB HG002 (NA24385), Illumina 2x250 bp, GRCh38.
-- Region: chr20:10,000,000-15,000,000 (707,323 read pairs, about 70x).
-- FastQC (v0.13.0): no adapter contamination, low duplication.
-  Read 2 tail quality is lower, as expected; no trimming applied.
-  Reports are in `docs/qc/`.
+## How to run
 
-## Results (GIAB HG002 v4.2.1, chr20:10,000,000-15,000,000, confident regions)
-Unfiltered GATK 4.6.2.0 HaplotypeCaller calls, scored with RTG vcfeval.
+Requires conda/mamba on Linux (developed on WSL2, Ubuntu 24.04) and about 5 GB free disk.
+
+```bash
+git clone https://github.com/Rushabhbw/germline-variant-calling-pipeline.git
+cd germline-variant-calling-pipeline
+
+mamba env create -f environment.yml
+# Or use environment.lock.yml for exact versions
+
+conda activate germline
+
+./scripts/download_data.sh
+
+nextflow run main.nf
+```
+
+The download script retrieves the reference, truth set, gene map and reads (approximately 1 GB download).
+
+Outputs appear in `results_nf/` (BAMs, VCFs, duplicate metrics, `*_vcfeval/summary.txt`, annotated VCF).
+
+## Data
+
+- **Reads:** GIAB HG002 Illumina 2x250 PCR-free, taken from the published GRCh38 BAM for the region and converted back to FASTQ, then re-aligned here. Reads that did not align in that BAM are therefore absent.
+- **Reference:** GRCh38 no-alt analysis set (GCA_000001405.15), chr20 only.
+- **Truth:** GIAB v4.2.1 benchmark VCF and confident regions, cut to the region.
+- **Genes:** Ensembl release 116 GFF3, chr20.
+- **Sequencing statistics:** 707,323 read pairs, mean depth 69.5x, 99.94% reads mapped, 99.73% properly paired, 2.8% duplicate pairs.
+- **FastQC reports:** `docs/qc/` (no adapters; read-2 tail quality lower; no trimming applied).
+
+## Results
+
+Raw GATK calls, scored with RTG vcfeval inside GIAB confident regions (7,675 raw calls: 6,297 SNPs, 1,386 indels; Ts/Tv 2.10; no BQSR, no filtering):
 
 | Type | TP | FP | FN | Precision | Recall |
-|---|---|---|---|---|---|
+|---|---:|---:|---:|---:|---:|
 | SNP | 6005 | 16 | 32 | 0.9973 | 0.9947 |
 | Indel | 997 | 20 | 21 | 0.9803 | 0.9794 |
 | Overall | 7002 | 36 | 53 | 0.9949 | 0.9925 |
 
-Other checks: Ts/Tv = 2.10 (7,675 raw calls), 99.94% reads mapped, 69.5x mean depth, 2.8% duplicates.
+The Nextflow run reproduced the manual run exactly (identical BAM flagstat, VCF records, benchmark summary and annotation records).
+
+Supporting file: `docs/benchmark_by_type.txt`.
 
 ### Error analysis
-Indels were the weaker class. Of the 21 missed indels, 12 are sites where the
-truth set has two different alternate alleles. In five spot-checked sites (all
-each directly followed by a run of at least 15 identical A or T bases in the reference) the pipeline found the right site but
-misjudged one of the two copies, which RTG counts as both a false positive and a
-false negative. This is consistent with homopolymer-length uncertainty; a
-larger sample of errors would be needed to confirm it.
 
-### Limitations
-Single 5 Mb slice of one well-studied sample; no BQSR; no variant filtering.
+Indels were the weaker class. Of 21 missed indels, 12 are sites where the truth set has two different alternate alleles.
+
+In five spot-checked sites, each directly followed by a run of at least 15 identical A or T bases in the reference, the pipeline found the right site but misjudged one of the two copies, which RTG counts as both a false positive and a false negative.
+
+This is consistent with homopolymer-length uncertainty; a larger sample of errors would be needed to confirm it.
 
 ### Experiment: PCR-free indel model
-The library is PCR-free, so GATK's `--pcr-indel-model NONE` was tested. SNP results
-were identical; indels changed by about 2 calls (TP 997 -> 995, FP 20 -> 22,
-FN 21 -> 23), which is within noise for this region. The default setting is kept
-as the main result. Summary: `docs/benchmark_pcrfree_summary.txt`.
+
+`--pcr-indel-model NONE` (the library is PCR-free) left SNPs identical and changed indels by about 2 calls (TP 997 -> 995, FP 20 -> 22, FN 21 -> 23), within noise for this region.
+
+The default is kept.
+
+Supporting file: `docs/benchmark_pcrfree_summary.txt`.
 
 ## Annotation
-Raw calls were annotated with `bcftools csq` 1.25 (`-p a --ncsq 64`) using the Ensembl
-release 116 GFF3 for chr20 (chromosome name changed from 20 to chr20 to match the
-reference). 5,677 of 7,675 calls (74%) received a gene label; 1,998 had none.
 
-Most severe consequence per variant (using a simplified ranking written for this
-project, not Ensembl's official ordering): non_coding 2955, intron 2638, no label 1998,
-3-prime UTR 52, 5-prime UTR 12, synonymous 9, missense 9, splice_region 2.
-Full tables: `docs/annotation_summary.txt`.
+`bcftools csq -p a --ncsq 64` with the Ensembl 116 GFF3 (chromosome renamed 20 -> chr20).
 
-Limitations: these are predicted consequences only. HG002 is a healthy reference
-sample, so missense calls here say nothing about disease. No clinical or population
-databases (ClinVar, gnomAD) and no SIFT/PolyPhen scores were used. Ensembl VEP would
-add those and is the natural next step.
+5,677 of 7,675 calls (74%) received a gene label.
 
-Note on the 9 missense variants: 7 are missense on protein-coding transcripts
-(genes MKKS, SLX4IP, SPTLC3 x2, ESF1, SEL1L2, FLRT3); 2 are missense only on
-NMD-flagged transcripts, and the ranking above counted those too.
+Most severe consequence per variant, using a simplified ranking written for this project (not Ensembl's official order):
+
+- Non-coding: 2,955
+- Intron: 2,638
+- No label: 1,998
+- 3' UTR: 52
+- 5' UTR: 12
+- Synonymous: 9
+- Missense: 9
+- Splice region: 2
+
+Of the 9 missense variants, 7 are missense on protein-coding transcripts (MKKS, SLX4IP, SPTLC3 x2, ESF1, SEL1L2, FLRT3) and 2 only on NMD-flagged transcripts.
+
+Supporting file: `docs/annotation_summary.txt`.
+
+## Tool versions
+
+| Tool | Version |
+|---|---|
+| BWA | 0.7.19 |
+| Samtools | 1.25 |
+| BCFtools | 1.25 |
+| GATK | 4.6.2.0 |
+| FastQC | 0.13.0 |
+| RTG Tools | 3.13 |
+| Nextflow | 26.10.8 |
+
+Exact pins: `environment.lock.yml`.
+
+## Limitations
+
+- One 5 Mb slice of one well-studied sample; results do not prove whole-genome accuracy.
+- No base-quality recalibration and no variant filtering.
+- Annotation is predicted consequence only.
+- HG002 is a healthy reference sample, so these calls say nothing about disease.
+- No ClinVar/gnomAD or SIFT/PolyPhen scores were used; Ensembl VEP would add them and is the natural next step.
