@@ -118,3 +118,11 @@ Exact pins: `environment.lock.yml`.
 - Annotation is predicted consequence only.
 - HG002 is a healthy reference sample, so these calls say nothing about disease.
 - No ClinVar/gnomAD or SIFT/PolyPhen scores were used; Ensembl VEP would add them and is the natural next step.
+
+## Reproducibility check
+On 15 Dec 2026 the repository was cloned into a new folder and a new conda environment
+was built from `environment.yml` (the packages came from the local conda cache). Then
+`scripts/download_data.sh` (about 9 min) and `nextflow run main.nf` (2 min 52 s,
+5 of 5 processes succeeded) were run from scratch. The RTG vcfeval summary was identical
+to the one in `docs/benchmark_raw_summary.txt`. Tested only on one machine
+(WSL2, Ubuntu 24.04); package downloads from the internet were not part of the test.
