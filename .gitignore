@@ -19,3 +19,4 @@ work/
 !results/.gitkeep
 data/truth/*
 !data/truth/.gitkeep
+results_nf/
