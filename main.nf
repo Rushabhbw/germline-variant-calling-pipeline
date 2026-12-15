@@ -1,7 +1,7 @@
 params.reads  = "${projectDir}/data/raw/HG002_chr20_R{1,2}.fastq.gz"
 params.ref    = "${projectDir}/data/reference/chr20.fa"
-params.outdir = "${projectDir}/results_nf"
 params.sample = "HG002_chr20"
+params.outdir = "${projectDir}/results_nf"
 
 process ALIGN {
     publishDir params.outdir, mode: 'copy'
@@ -13,8 +13,7 @@ process ALIGN {
     path ref_files
 
     output:
-    path "${sample}.sorted.bam"
-    path "${sample}.sorted.bam.bai"
+    tuple val(sample), path("${sample}.sorted.bam"), path("${sample}.sorted.bam.bai")
 
     script:
     """
@@ -23,8 +22,30 @@ process ALIGN {
     """
 }
 
+process MARKDUP {
+    publishDir params.outdir, mode: 'copy'
+    tag "$sample"
+
+    input:
+    tuple val(sample), path(bam), path(bai)
+
+    output:
+    tuple val(sample), path("${sample}.dedup.bam"), path("${sample}.dedup.bai")
+    path "${sample}.dup_metrics.txt"
+
+    script:
+    """
+    gatk --java-options "-Xmx4g" MarkDuplicates \\
+        -I ${bam} \\
+        -O ${sample}.dedup.bam \\
+        -M ${sample}.dup_metrics.txt \\
+        --CREATE_INDEX true
+    """
+}
+
 workflow {
     reads_ch = channel.fromFilePairs(params.reads).map { id, files -> tuple(params.sample, files) }
     ref_ch   = channel.value(files("${params.ref}*"))
     ALIGN(reads_ch, ref_ch)
+    MARKDUP(ALIGN.out)
 }
