@@ -1,6 +1,7 @@
 params.reads  = "${projectDir}/data/raw/HG002_chr20_R{1,2}.fastq.gz"
-params.ref    = "${projectDir}/data/reference/chr20.fa"
+params.refdir = "${projectDir}/data/reference"
 params.sample = "HG002_chr20"
+params.region = "chr20:10000000-15000000"
 params.outdir = "${projectDir}/results_nf"
 
 process ALIGN {
@@ -30,8 +31,8 @@ process MARKDUP {
     tuple val(sample), path(bam), path(bai)
 
     output:
-    tuple val(sample), path("${sample}.dedup.bam"), path("${sample}.dedup.bai")
-    path "${sample}.dup_metrics.txt"
+    tuple val(sample), path("${sample}.dedup.bam"), path("${sample}.dedup.bai"), emit: dedup
+    path "${sample}.dup_metrics.txt", emit: metrics
 
     script:
     """
@@ -43,9 +44,33 @@ process MARKDUP {
     """
 }
 
+process CALL {
+    publishDir params.outdir, mode: 'copy'
+    cpus 4
+    tag "$sample"
+
+    input:
+    tuple val(sample), path(bam), path(bai)
+    path ref_files
+
+    output:
+    tuple val(sample), path("${sample}.raw.vcf.gz"), path("${sample}.raw.vcf.gz.tbi")
+
+    script:
+    """
+    gatk --java-options "-Xmx4g" HaplotypeCaller \\
+        -R chr20.fa \\
+        -I ${bam} \\
+        -L ${params.region} \\
+        -O ${sample}.raw.vcf.gz \\
+        --native-pair-hmm-threads ${task.cpus}
+    """
+}
+
 workflow {
     reads_ch = channel.fromFilePairs(params.reads).map { id, files -> tuple(params.sample, files) }
-    ref_ch   = channel.value(files("${params.ref}*"))
+    ref_ch   = channel.value(files("${params.refdir}/chr20.{fa*,dict}"))
     ALIGN(reads_ch, ref_ch)
     MARKDUP(ALIGN.out)
+    CALL(MARKDUP.out.dedup, ref_ch)
 }
