@@ -126,3 +126,5 @@ was built from `environment.yml` (the packages came from the local conda cache).
 5 of 5 processes succeeded) were run from scratch. The RTG vcfeval summary was identical
 to the one in `docs/benchmark_raw_summary.txt`. Tested only on one machine
 (WSL2, Ubuntu 24.04); package downloads from the internet were not part of the test.
+
+License: MIT
