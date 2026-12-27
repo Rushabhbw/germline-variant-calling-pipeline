@@ -40,7 +40,8 @@ Requirements: Linux (developed on WSL2, Ubuntu 24.04), conda or mamba, and about
 git clone https://github.com/Rushabhbw/germline-variant-calling-pipeline.git
 cd germline-variant-calling-pipeline
 
-mamba env create -f environment.yml    # tool names; or environment.lock.yml for exact versions (Linux x86_64)
+# use environment.lock.yml instead for exact versions (Linux x86_64 only)
+mamba env create -f environment.yml
 conda activate germline
 
 ./scripts/download_data.sh             # reference, truth set, gene map, reads
@@ -60,7 +61,7 @@ Use `nextflow run main.nf -resume` to skip steps that already finished.
 
 ### Settings you can change
 
-Set these on the command line, for example `nextflow run main.nf --region chr20:10000000-12000000`.
+Set these on the command line, for example `nextflow run main.nf --outdir my_results`. Put patterns in quotes, for example `--reads 'data/raw/HG002_chr20_R{1,2}.fastq.gz'`. If you change `--region`, also cut the truth VCF and BED to the same region, or the benchmark will count truth variants outside your region as missed.
 
 | Parameter | Default | Meaning |
 |---|---|---|
@@ -85,7 +86,7 @@ docs/                       QC reports and benchmark summaries
 LICENSE                     MIT
 ```
 
-The `data/`, `results/` and `results_nf/` folders are created locally and are not stored in Git.
+The `data/` and `results/` folders in Git hold only empty placeholders; the real files are created when you run the scripts, and `results_nf/` appears when you run the pipeline.
 
 ## Data
 
@@ -170,7 +171,7 @@ On 15 December 2026 the repository was cloned into a new folder and a new conda 
 
 ## Practice ideas
 
-- Change `--region` and compare the benchmark.
+- Call a smaller region (and cut the truth files to match), then compare the benchmark.
 - Open `results_nf/HG002_chr20_vcfeval/fn.vcf.gz` and look at what the missed variants have in common.
 - Add a quality filter to the calls and see how precision and recall change.
 - Compare the Ts/Tv ratio before and after filtering with `bcftools stats`.
